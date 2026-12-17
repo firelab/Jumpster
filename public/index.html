@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jumpster · Wind &amp; terrain</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/vendor/tz-lookup.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">↗</span><div><h1>Jumpster</h1><p class="powered-by"><img src="/windninja.ico" alt="">Powered by WindNinja</p></div></div>
+    <div class="file-actions">
+      <button id="open" type="button">Open run</button>
+      <button id="save" class="primary" type="button" disabled>Export run</button>
+      <input hidden id="file" type="file" accept=".json,application/json">
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Run settings">
+      <section class="panel">
+        <form id="location" novalidate>
+          <label for="simulation-name">Simulation name</label>
+          <input id="simulation-name" aria-describedby="live-status" type="text" maxlength="100" required autocomplete="off" placeholder="Enter a name">
+          <div class="section-head simulation-area"><h2>Simulation area</h2><span class="size">5 × 5 mi</span></div>
+          <label for="format">Coordinate format</label>
+          <select id="format">
+            <option value="ddm">Degrees &amp; decimal minutes</option>
+            <option value="dd">Decimal degrees</option>
+            <option value="dms">Degrees, minutes &amp; seconds</option>
+          </select>
+          <div class="coordinates">
+            <div><label for="lat">Latitude</label><input id="lat" required autocomplete="off" spellcheck="false"></div>
+            <div><label for="lon">Longitude</label><input id="lon" required autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="forecast-length">
+            <label for="forecast-hours">Forecast length (hours)</label>
+            <input id="forecast-hours" type="number" required min="1" max="24" step="1" value="12">
+          </div>
+          <div class="location-actions">
+            <button type="button" id="pick" aria-pressed="false">Pick on map</button>
+          </div>
+          <button type="submit" id="live" class="primary live-button">Run live forecast</button>
+          <p id="location-status" class="message" role="status"></p>
+          <button id="cancel-live" class="live-button" type="button" hidden>Cancel simulation</button>
+          <p id="live-status" class="message" role="status"></p>
+          <details id="live-progress" class="live-progress" hidden open>
+            <summary>WindNinja output <span id="live-elapsed"></span></summary>
+            <pre id="live-output" tabindex="0" aria-label="Recent WindNinja output"></pre>
+          </details>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Map layers</h2>
+        <div class="layer-legend">
+          <label class="toggle"><span>Wind vectors <small id="wind-height-label">20 ft above ground</small></span><input id="wind-toggle" type="checkbox" aria-controls="wind-key" checked></label>
+          <div id="wind-key" class="wind-key" hidden aria-label="Wind vector speed in mph"></div>
+        </div>
+        <form id="height-form" class="height-form" hidden>
+          <label for="wind-height">Wind height (ft AGL)</label>
+          <input id="wind-height" type="number" min="1" max="20000" step="1" value="20" required>
+          <button type="submit">Apply</button>
+        </form>
+        <p id="height-status" class="message" role="status"></p>
+        <label class="toggle"><span><i class="hotspot-dot model-wind-dot"></i> Model winds (10 m AGL)<small id="model-wind-status">Unavailable for this hour</small></span><input id="model-wind-toggle" type="checkbox" disabled></label>
+        <label class="toggle"><span>Particle flow <small id="flow-status">Load a simulation to trace the wind</small></span><input id="flow-toggle" type="checkbox" aria-controls="flow-canvas" disabled></label>
+        <div class="layer-legend">
+          <label class="toggle"><span>u′ <small>Column Max Velocity Fluctuations</small></span><input id="uprime-toggle" type="checkbox" aria-controls="uprime-legend" checked></label>
+          <div id="uprime-legend" aria-label="uprime display breaks in miles per hour">
+            <div class="uprime-scale">
+              <div class="swatches"></div>
+              <div class="ticks"><span>0</span><span>2</span><span>3</span><span>5+</span></div>
+              <span class="legend-unit">mph</span>
+            </div>
+            <small id="uprime-height"></small>
+          </div>
+        </div>
+        <label class="toggle"><span>Active fire perimeters <small id="fire-status">NIFC · United States</small></span><input id="fire-toggle" type="checkbox"></label>
+        <label class="toggle"><span><i class="hotspot-dot modis-dot"></i> MODIS hotspots <small id="modis-status">NASA FIRMS · Last 24 hours</small></span><input id="modis-toggle" type="checkbox"></label>
+        <label class="toggle"><span><i class="hotspot-dot viirs-dot"></i> VIIRS hotspots <small id="viirs-status">NASA FIRMS · Last 24 hours</small></span><input id="viirs-toggle" type="checkbox"></label>
+      </section>
+      <section class="panel inspection" aria-live="polite">
+        <h2>Point inspection</h2>
+        <p id="point-help">Run or load a simulation to inspect local conditions.</p>
+        <div id="point-details" hidden>
+          <div class="metrics">
+            <div><small>Wind</small><strong id="speed"></strong></div>
+            <div><small>From</small><strong id="direction"></strong></div>
+            <div><small>u′</small><strong id="uprime"></strong></div>
+          </div>
+          <small id="point-coords"></small>
+        </div>
+      </section>
+      <section class="panel run-library" aria-labelledby="library-title">
+        <h2 id="library-title">Previous simulations</h2>
+        <select id="previous-runs" size="5" aria-label="Previous simulations"></select>
+        <div class="library-actions">
+          <button id="load-previous" type="button" disabled>Load simulation</button>
+          <button id="delete-previous" type="button" disabled>Delete</button>
+        </div>
+        <p id="library-status" class="message" role="status"></p>
+      </section>
+    </aside>
+    <section class="map-panel" aria-label="Forecast">
+      <div class="map-heading">
+        <div><h2>Wind field</h2><div id="source" class="source">No simulation loaded</div></div>
+        <div class="basemaps" role="group" aria-label="Basemap">
+          <button data-base="topo" aria-pressed="true">Topo</button>
+          <button data-base="satellite" aria-pressed="false">Satellite</button>
+          <button data-base="grid" aria-pressed="false">Grid only</button>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div id="map" aria-label="Interactive wind field map"></div>
+        <canvas id="flow-canvas" aria-hidden="true" hidden></canvas>
+        <div class="map-badges">
+          <span id="map-status" role="status" hidden></span>
+          <div class="map-tools"><button id="terrain-view" type="button" aria-pressed="false" disabled>3D terrain</button><button id="fit-run" type="button" disabled>Zoom to simulation</button></div>
+          <div class="map-tools"><label id="terrain-scale" hidden>Relief <input id="exaggeration" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Terrain exaggeration"><output id="exaggeration-value" for="exaggeration">1.0×</output></label><button id="select-transect" type="button" aria-pressed="false" hidden>Draw transect</button><label id="curtain-controls" class="curtain-toggle" hidden><input id="show-curtain" type="checkbox" checked> Show curtain in 3D</label></div>
+          <div class="peaks" id="peaks" hidden>
+            <button type="button" id="peak-wind"></button>
+            <button type="button" id="peak-uprime"></button>
+          </div>
+        </div>
+        <div id="transect-prompt" class="map-reading" role="status" hidden></div>
+        <div id="map-reading" class="map-reading" hidden></div>
+      </div>
+      <div class="timeline">
+        <div class="time-top">
+          <div><div id="time-label" aria-live="polite"></div><small id="hour-label"></small></div>
+          <div class="step" id="forecast-step" hidden><button id="prev" aria-label="Previous forecast hour">←</button><button id="next" aria-label="Next forecast hour">→</button></div>
+        </div>
+        <label class="display-zone" for="display-zone">Display time zone
+          <select id="display-zone"><option value="">Simulation center (auto)</option><option value="UTC">UTC</option></select>
+        </label>
+        <div id="hours" class="hours" role="group" aria-label="Forecast hours"></div>
+      </div>
+      <section id="profile-panel" class="profile-panel" aria-label="Vertical wind profile" hidden>
+        <div class="section-head"><h2>Vertical wind profile</h2><button id="clear-transect" type="button">Clear transect</button></div>
+        <form id="profile-form" class="height-form">
+          <label for="profile-height">Profile top (ft AGL)</label>
+          <input id="profile-height" type="number" min="1" max="20000" step="1" value="1500" required>
+          <button type="submit">Apply</button>
+        </form>
+        <p id="profile-status" class="message" role="status"></p>
+        <canvas id="profile-chart" width="720" height="280" role="img" aria-label="Horizontal wind speed by distance along the transect and height above ground" hidden></canvas>
+        <p class="message">Arrows show flow along the transect and up or down. ⊙ left crosswind · ⊗ right crosswind, facing from start to end.</p>
+        <output id="profile-detail"></output>
+      </section>
+    </section>
+  </main>
+  <div id="file-status" role="status" hidden></div>
+</body>
+</html>

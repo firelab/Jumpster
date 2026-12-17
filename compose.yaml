@@ -1,0 +1,17 @@
+services:
+  jumpster:
+    build: .
+    image: jumpster:local
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      JUMPSTER_RUNS_DIR: /data/runs
+      ALLOWED_HOSTS: ${JUMPSTER_ALLOWED_HOSTS:?Set JUMPSTER_ALLOWED_HOSTS to the public Apache hostname}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - jumpster-data:/data
+
+volumes:
+  jumpster-data:
