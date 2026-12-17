@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseVolume } from '../volume.mjs';
+import { parseVolume } from '../src/server/volume.mjs';
 
 function triples(values) {
   const bytes = Buffer.alloc(values.length * 24);

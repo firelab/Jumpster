@@ -3,7 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } fr
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const library = resolve(process.env.JUMPSTER_RUNS_DIR || fileURLToPath(new URL('./.jumpster-runs', import.meta.url)));
+const library = resolve(process.env.JUMPSTER_RUNS_DIR || fileURLToPath(new URL('../../.jumpster-runs', import.meta.url)));
 export const runIdPattern = /^[0-9a-f-]{36}$/;
 
 export function simulationName(input) {

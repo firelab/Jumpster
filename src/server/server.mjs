@@ -7,7 +7,7 @@ import { queryVolume } from './volume.mjs';
 import { liveRun } from './live.mjs';
 import { simulationName, saveSimulation, listSimulations, loadSimulation, deleteSimulation, runIdPattern, volumeFiles } from './runs.mjs';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const publicFiles = new Set(['/index.html', '/app.js', '/grid.js', '/flow.js', '/transect.js', '/style.css', '/windninja.ico']);
 const vendor = /^\/vendor\/maplibre-gl(?:-shared|-worker)?\.(?:mjs|css)$/;
 const contentTypes = {
