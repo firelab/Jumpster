@@ -16,7 +16,7 @@ npm start
 
 Open **http://127.0.0.1:8080** in a WebGL-capable browser. For another port, start with `PORT=8081 npm start`. The server binds to loopback. Saved and imported grids require only the local server after dependency installation.
 
-Enter a **Simulation name**, choose a **Forecast length** of 1–24 hours (12 by default), and enter coordinates or use **Pick on map**. Select **Run live forecast** to start. The default area is 5 × 5 miles. The initial center is in Idaho. Examples for the same point:
+Enter a **Simulation name**, choose a **Forecast length** of 1–24 hours (12 by default), and enter coordinates or use **Pick on map**. Select **Run new forecast** to start. The default area is 5 × 5 miles. The initial center is in Idaho. Examples for the same point:
 
 | Coordinate format | Latitude | Longitude |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Use a JSON document following this example:
 
 ## Experimental live workflow
 
-**Run live forecast** requires a WindNinja/OpenFOAM build with the momentum solver, NOMADS forecast support, numeric column-max turbulence GeoTIFF output, GDAL command-line tools (`gdalwarp`, `gdal_translate`, and `gdaltransform`), and network access to forecast and elevation services. Reading native model winds also requires Python 3 with the GDAL bindings and the ecCodes `grib_get` command (`python3-gdal` and `libeccodes-tools` on Ubuntu). If needed, point Jumpster to a built CLI:
+**Run new forecast** requires a WindNinja/OpenFOAM build with the momentum solver, NOMADS forecast support, numeric column-max turbulence GeoTIFF output, GDAL command-line tools (`gdalwarp`, `gdal_translate`, and `gdaltransform`), and network access to forecast and elevation services. Reading native model winds also requires Python 3 with the GDAL bindings and the ecCodes `grib_get` command (`python3-gdal` and `libeccodes-tools` on Ubuntu). If needed, point Jumpster to a built CLI:
 
 ```bash
 WINDNINJA_CLI=/absolute/path/to/WindNinja_cli npm start
